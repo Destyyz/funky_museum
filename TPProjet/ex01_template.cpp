@@ -38,7 +38,7 @@ static void size_callback(GLFWwindow* /*window*/, int width, int height)
     window_height = height;
 }
 
-int main()
+int main(int argc, char *argv[])
 {
     /* Initialize the library */
     if (!glfwInit()) {

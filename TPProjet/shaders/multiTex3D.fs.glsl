@@ -6,9 +6,8 @@ in vec2 vFragTexCoords;
 
 out vec3 fFragResult;
 
-uniform sampler2D uEarthTexture;
-uniform sampler2D uCloudTexture;
+uniform sampler2D uFloorTexture;
 
 void main() {
-    fFragResult = texture(uEarthTexture, vFragTexCoords).xyz + texture(uCloudTexture, vFragTexCoords).xyz;
+    fFragResult = texture(uFloorTexture, vFragTexCoords).xyz;
 }
