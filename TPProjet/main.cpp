@@ -8,7 +8,7 @@
 #include <glimac/Image.hpp>
 #include <glm/gtc/random.hpp>
 #include <vector>
-#include <glimac/FreeflyCamera.hpp>
+#include <glimac/FPSCamera.hpp>
 #include "loadCubeMap.hpp"
 #include "loadTexture.hpp"
 #include "Museum.hpp"
@@ -17,7 +17,7 @@ using namespace glimac;
 
 int window_width  = 1366;
 int window_height = 768;
-FreeflyCamera camera(15, 3, 0, 270);
+FPSCamera camera(15, 3, 0, 270);
 
 float last_xpos = 0;
 float last_ypos = 0;
@@ -207,9 +207,9 @@ int main(int /*argc*/, char** argv)
     FilePath skyboxLeftPath("../assets/skybox/left.png");
     FilePath skyboxTopPath("../assets/skybox/top.png");
     FilePath skyboxBottomPath("../assets/skybox/bottom.png");
-    FilePath skyboxFrontPath("../assets/skybox/front.png");
     FilePath skyboxBackPath("../assets/skybox/back.png");
-    std::vector<FilePath> faces {skyboxRightPath, skyboxLeftPath, skyboxTopPath, skyboxBottomPath, skyboxFrontPath, skyboxBackPath};
+    FilePath skyboxFrontPath("../assets/skybox/front.png");
+    std::vector<FilePath> faces {skyboxRightPath, skyboxLeftPath, skyboxTopPath, skyboxBottomPath, skyboxBackPath, skyboxFrontPath};
     auto skyboxTexture = loadCubeMap(faces);
 
     
@@ -217,7 +217,6 @@ int main(int /*argc*/, char** argv)
     while (!glfwWindowShouldClose(window)) {
         glClearColor(0.5f, 0.5f, 1.f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
         /*********************************
         * RENDERING CODE
         *********************************/
@@ -254,14 +253,12 @@ int main(int /*argc*/, char** argv)
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTexture);
         globalMVMatrix = glm::mat4(glm::mat3(camView));
-        glUniformMatrix4fv(skyboxProgram.uMVPMatrix, 1, GL_FALSE, glm::value_ptr(globalProjMatrix * globalMVMatrix));
+        glUniformMatrix4fv(skyboxProgram.uMVPMatrix, 1, GL_FALSE, glm::value_ptr(globalProjMatrix));
         glUniformMatrix4fv(skyboxProgram.uMVMatrix, 1, GL_FALSE, glm::value_ptr(globalMVMatrix));
 
         glDrawArrays(GL_TRIANGLES, 0, 36);
         glBindVertexArray(0);
         glDepthFunc(GL_LESS); // set depth function back to default
-
-
 
         /* Swap front and back buffers */
         glfwSwapBuffers(window);
