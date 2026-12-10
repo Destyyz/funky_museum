@@ -7,5 +7,5 @@ uniform samplerCube uSkybox;
 
 void main()
 {    
-    FragColor = texture(skybox, TexCoords);
+    FragColor = texture(uSkybox, TexCoords);
 }

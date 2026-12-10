@@ -9,16 +9,19 @@
 #include <glm/gtc/random.hpp>
 #include <vector>
 #include <glimac/FreeflyCamera.hpp>
+#include "loadCubeMap.hpp"
+#include "loadTexture.hpp"
+#include "Museum.hpp"
 
 using namespace glimac;
 
-int window_width  = 800;
-int window_height = 800;
-int nb_moons = 10;
-FreeflyCamera camera;
+int window_width  = 1366;
+int window_height = 768;
+FreeflyCamera camera(15, 30, 0, 270);
 
 float last_xpos = 0;
 float last_ypos = 0;
+float speed = 0.3;
 
 static void key_callback(GLFWwindow* window, int key, int /*scancode*/, int action, int /*mods*/)
 {
@@ -27,13 +30,13 @@ static void key_callback(GLFWwindow* window, int key, int /*scancode*/, int acti
     {
         switch(key){
             case GLFW_KEY_A : 
-                camera.moveLeft(1); break;
+                camera.moveLeft(speed); break;
             case GLFW_KEY_D : 
-                camera.moveLeft(-1); break;
+                camera.moveLeft(-speed); break;
             case GLFW_KEY_W : 
-                camera.moveFront(1); break;
+                camera.moveFront(speed); break;
             case GLFW_KEY_S : 
-                camera.moveFront(-1); break;
+                camera.moveFront(-speed); break;
             case GLFW_KEY_Q : glfwDestroyWindow(window);
         }
     }
@@ -63,10 +66,12 @@ static void size_callback(GLFWwindow* /*window*/, int width, int height)
 
 int main(int argc, char** argv)
 {
+    /*
     if (argc < 3){
 		std::cout << "Veuillez entrer le fichier Vertex Shader puis le Fragment Shader" << std::endl;
 		return 1;
 	}
+    */
 
     /* Initialize the library */
     if (!glfwInit()) {
@@ -74,7 +79,7 @@ int main(int argc, char** argv)
     }
 
     /* Create a window and its OpenGL context */
-    GLFWwindow* window = glfwCreateWindow(window_width, window_height, "TP1", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(window_width, window_height, "Funky Musuem", nullptr, nullptr);
     if (!window) {
         glfwTerminate();
         return -1;
@@ -99,43 +104,25 @@ int main(int argc, char** argv)
     /*********************************
      * INITIALIZATION CODE
      *********************************/
-    
     FilePath applicationPath(argv[0]);
-	Program program = loadProgram(applicationPath.dirPath() + "TPProjet/shaders/" + argv[1],
-									applicationPath.dirPath() + "TPProjet/shaders/" + argv[2]);
-	program.use();
-
+    MuseumProgram museumProgram(applicationPath);
     
     /* Texture loading / binding */
-    std::unique_ptr<Image> floor_ptr = loadImage("../assets/back.jpg");
-	if (floor_ptr == NULL){
-		std::cout << "Image mal chargée ou non trouvée" << std::endl;
-		return 1;
-	}
+    FilePath floorPath("../assets/overlook_hotel.jpg");
+    auto floorTexture = loadTexture(floorPath, true);
 
-	GLuint floorTexture;
-	glGenTextures(1, &floorTexture);
-	glBindTexture(GL_TEXTURE_2D, floorTexture);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, floor_ptr->getWidth(), floor_ptr->getHeight(), 0, GL_RGBA, GL_FLOAT, floor_ptr->getPixels());
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); //linear filter
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); //linear filter
-	glBindTexture(GL_TEXTURE_2D, 0);
-
+    FilePath wallPath("../assets/wall.png");
+    auto wallTexture = loadTexture(wallPath, true);
 
     /*Shapes*/
     Cuboid cuboid(1, 1, 1);
 
 
-    /*Uniform*/
-    GLint id_uMVPMatrix = glGetUniformLocation(program.getGLId(), "uMVPMatrix");
-	GLint id_uMVMatrix = glGetUniformLocation(program.getGLId(), "uMVMatrix");
-	GLint id_uNormalMatrix = glGetUniformLocation(program.getGLId(), "uNormalMatrix");
-    GLint id_uFloortexture = glGetUniformLocation(program.getGLId(), "uFloortexture");
     glEnable(GL_DEPTH_TEST);
 
-    glm::mat4 ProjMatrix = glm::perspective(glm::radians(70.f), (window_width*1.f/window_height*1.f), 0.1f, 100.f);
-    glm::mat4 MVMatrix;
-    glm::mat4 NormalMatrix;
+    glm::mat4 musemProjMatrix = glm::perspective(glm::radians(70.f), (window_width*1.f/window_height*1.f), 0.1f, 100.f);
+    glm::mat4 musemMVMatrix;
+    glm::mat4 musemNormalMatrix;
     
     GLuint vbo;
 	const GLuint VERTEX_ATTR_POSITION = 0;
@@ -150,7 +137,6 @@ int main(int argc, char** argv)
 	glGenVertexArrays(1,&vao);
 	glBindVertexArray(vao);
 	glBindBuffer(GL_ARRAY_BUFFER,vbo);
-
 	glEnableVertexAttribArray(VERTEX_ATTR_POSITION);
 	glVertexAttribPointer(VERTEX_ATTR_POSITION, 3, GL_FLOAT, GL_FALSE, sizeof(ShapeVertex), (const GLvoid*)offsetof(ShapeVertex, position));
 
@@ -173,27 +159,33 @@ int main(int argc, char** argv)
         * RENDERING CODE
         *********************************/
         auto camView = camera.getViewMatrix();
-        
+
         glBindVertexArray(vao);
 
+        museumProgram.m_Program.use();
+        glUniform1i(museumProgram.uFloorTexture, 0);
+        glUniform1i(museumProgram.uWallTexture, 1);
+        auto floor_depth = 0.1;
+        auto wall_height = 10;
 
         /*Floor*/
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, floorTexture);
-        glUniform1i(id_uFloortexture, 0);
-
-        MVMatrix = camView;
-        MVMatrix = glm::scale(MVMatrix, glm::vec3(24, 0.5, 20));
-        NormalMatrix = glm::transpose(glm::inverse(MVMatrix));
-        glUniformMatrix4fv(id_uMVPMatrix, 1, GL_FALSE, glm::value_ptr(ProjMatrix * MVMatrix));
-        glUniformMatrix4fv(id_uMVMatrix, 1, GL_FALSE, glm::value_ptr(MVMatrix));
-        glUniformMatrix4fv(id_uNormalMatrix, 1, GL_FALSE, glm::value_ptr(NormalMatrix));
-
-        glDrawArrays(GL_TRIANGLES, 0, cuboid.getVertexCount());
+        musemMVMatrix = camView;
+        renderFloor(musemMVMatrix, musemProjMatrix, musemNormalMatrix, museumProgram, floor_depth);
         glBindTexture(GL_TEXTURE_2D, 0);
 
+        /*Walls*/
+        glBindTexture(GL_TEXTURE_2D, wallTexture);
+        musemMVMatrix = camView;
+        renderWalls(musemMVMatrix, musemProjMatrix, musemNormalMatrix, museumProgram, wall_height);
+        glBindTexture(GL_TEXTURE_2D, 0);
 
-		glBindVertexArray(0);
+        
+
+
+        glBindVertexArray(0);
+
         /* Swap front and back buffers */
         glfwSwapBuffers(window);
         /* Poll for and process events */
@@ -203,6 +195,7 @@ int main(int argc, char** argv)
     glDeleteBuffers(1,&vbo);
 	glDeleteVertexArrays(1,&vao);
     glDeleteTextures(1, &floorTexture);
+    glDeleteTextures(1, &wallTexture);
 
     glfwTerminate();
     return 0;

@@ -1,0 +1,93 @@
+
+
+/*Skybox*/
+Program skyboxProgram = loadProgram(applicationPath.dirPath() + "TPProjet/shaders/test.vs.glsl",
+                                                                applicationPath.dirPath() + "TPProjet/shaders/test.fs.glsl");
+skyboxProgram.use();
+
+float skyboxVertices[] = {    
+-1.0f,  1.0f, -1.0f,
+-1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f, -1.0f,
+        1.0f,  1.0f, -1.0f,
+-1.0f,  1.0f, -1.0f,
+
+-1.0f, -1.0f,  1.0f,
+-1.0f, -1.0f, -1.0f,
+-1.0f,  1.0f, -1.0f,
+-1.0f,  1.0f, -1.0f,
+-1.0f,  1.0f,  1.0f,
+-1.0f, -1.0f,  1.0f,
+
+        1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f,  1.0f,
+        1.0f,  1.0f,  1.0f,
+        1.0f,  1.0f,  1.0f,
+        1.0f,  1.0f, -1.0f,
+        1.0f, -1.0f, -1.0f,
+
+-1.0f, -1.0f,  1.0f,
+-1.0f,  1.0f,  1.0f,
+        1.0f,  1.0f,  1.0f,
+        1.0f,  1.0f,  1.0f,
+        1.0f, -1.0f,  1.0f,
+-1.0f, -1.0f,  1.0f,
+
+-1.0f,  1.0f, -1.0f,
+        1.0f,  1.0f, -1.0f,
+        1.0f,  1.0f,  1.0f,
+        1.0f,  1.0f,  1.0f,
+-1.0f,  1.0f,  1.0f,
+-1.0f,  1.0f, -1.0f,
+
+-1.0f, -1.0f, -1.0f,
+-1.0f, -1.0f,  1.0f,
+        1.0f, -1.0f, -1.0f,
+        1.0f, -1.0f, -1.0f,
+-1.0f, -1.0f,  1.0f,
+        1.0f, -1.0f,  1.0f
+};
+
+
+GLuint skyboxVAO, skyboxVBO;
+glGenVertexArrays(1, &skyboxVAO);
+glGenBuffers(1, &skyboxVBO);
+glBindVertexArray(skyboxVAO);
+glBindBuffer(GL_ARRAY_BUFFER, skyboxVBO);
+glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
+glEnableVertexAttribArray(0);
+glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+
+std::vector<std::string> faces
+{
+"right.png",
+"left.png",
+"top.png",
+"bottom.png",
+"front.png",
+"back.png"
+};
+unsigned int cubemapTexture = loadCubemap(faces);
+
+glBindVertexArray(skyboxVAO);
+glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTexture);
+glDrawArrays(GL_TRIANGLES, 0, 36);
+glDepthMask(GL_TRUE);
+glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+
+
+textureProgram.use();
+
+
+
+
+/*
+// skybox cube
+glBindVertexArray(skyboxVAO);
+glActiveTexture(GL_TEXTURE0);
+glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTexture);
+glDrawArrays(GL_TRIANGLES, 0, 36);
+glBindVertexArray(0);
+glDepthFunc(GL_LESS); // set depth function back to default
+*/
