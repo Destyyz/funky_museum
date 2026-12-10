@@ -10,4 +10,4 @@
 #include <glm/gtc/random.hpp>
 #include <vector>
 
-unsigned int loadCubemap(std::vector<std::string> faces);
+GLuint loadCubeMap(const std::vector<glimac::FilePath>& faces);

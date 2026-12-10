@@ -10,4 +10,4 @@ void renderFloor(const glm::mat4& MVMatrix, const glm::mat4& ProjMatrix, const g
 
 void renderWall(const glm::mat4& MVMatrix, const glm::mat4& ProjMatrix, const glm::mat4& NormalMatrix, const MuseumProgram& museumProgram, glm::vec3 offset);
 
-void renderWalls(const glm::mat4& MVMatrix, const glm::mat4& ProjMatrix, const glm::mat4& NormalMatrix, const MuseumProgram& museumProgram, float floor_depth, float wall_height);
+void renderWalls(const glm::mat4& MVMatrix, const glm::mat4& ProjMatrix, const glm::mat4& NormalMatrix, const MuseumProgram& museumProgram, float wall_height);

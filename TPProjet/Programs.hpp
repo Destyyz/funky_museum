@@ -27,3 +27,19 @@ struct MuseumProgram {
         uWallTexture = glGetUniformLocation(m_Program.getGLId(), "uWallTexture");
     }
 };
+
+struct SkyboxProgram {
+    Program m_Program;
+
+    GLint uMVPMatrix;
+    GLint uMVMatrix;
+    GLint uSkyboxTexture;
+
+    SkyboxProgram(const FilePath& applicationPath):
+        m_Program(loadProgram(applicationPath.dirPath() + "TPProjet/shaders/test.vs.glsl",
+                              applicationPath.dirPath() + "TPProjet/shaders/test.fs.glsl")) {
+        uMVPMatrix = glGetUniformLocation(m_Program.getGLId(), "uMVPMatrix");
+        uMVMatrix = glGetUniformLocation(m_Program.getGLId(), "uMVMatrix");
+        uSkyboxTexture = glGetUniformLocation(m_Program.getGLId(), "uSkyboxTexture");
+    }
+};

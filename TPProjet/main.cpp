@@ -17,7 +17,7 @@ using namespace glimac;
 
 int window_width  = 1366;
 int window_height = 768;
-FreeflyCamera camera(15, 30, 0, 270);
+FreeflyCamera camera(15, 3, 0, 270);
 
 float last_xpos = 0;
 float last_ypos = 0;
@@ -42,11 +42,11 @@ static void key_callback(GLFWwindow* window, int key, int /*scancode*/, int acti
     }
 }
 
-static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
+static void mouse_button_callback(GLFWwindow* /*window*/, int /*button*/, int /*action*/, int /*mods*/)
 {
 }
 
-static void scroll_callback(GLFWwindow* window, double /*xoffset*/, double /*yoffset*/)
+static void scroll_callback(GLFWwindow* /*window*/, double /*xoffset*/, double /*yoffset*/)
 {
 }
 
@@ -64,7 +64,7 @@ static void size_callback(GLFWwindow* /*window*/, int width, int height)
     window_height = height;
 }
 
-int main(int argc, char** argv)
+int main(int /*argc*/, char** argv)
 {
     /*
     if (argc < 3){
@@ -106,6 +106,7 @@ int main(int argc, char** argv)
      *********************************/
     FilePath applicationPath(argv[0]);
     MuseumProgram museumProgram(applicationPath);
+    SkyboxProgram skyboxProgram(applicationPath);
     
     /* Texture loading / binding */
     FilePath floorPath("../assets/overlook_hotel.jpg");
@@ -117,12 +118,12 @@ int main(int argc, char** argv)
     /*Shapes*/
     Cuboid cuboid(1, 1, 1);
 
-
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
 
-    glm::mat4 musemProjMatrix = glm::perspective(glm::radians(70.f), (window_width*1.f/window_height*1.f), 0.1f, 100.f);
-    glm::mat4 musemMVMatrix;
-    glm::mat4 musemNormalMatrix;
+    glm::mat4 globalProjMatrix = glm::perspective(glm::radians(120.f), (window_width*1.f/window_height*1.f), 0.1f, 100.f);
+    glm::mat4 globalMVMatrix;
+    glm::mat4 globalNormalMatrix;
     
     GLuint vbo;
 	const GLuint VERTEX_ATTR_POSITION = 0;
@@ -147,7 +148,69 @@ int main(int argc, char** argv)
 	glVertexAttribPointer(VERTEX_ATTR_TEX, 2, GL_FLOAT, GL_FALSE, sizeof(ShapeVertex), (const GLvoid*)offsetof(ShapeVertex, texCoords));
 
 	glBindBuffer(GL_ARRAY_BUFFER,0);
-	glBindVertexArray(vao);
+
+
+    float skyboxVertices[] = {
+        -1.0f,  1.0f, -1.0f,
+        -1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+         1.0f,  1.0f, -1.0f,
+        -1.0f,  1.0f, -1.0f,
+
+        -1.0f, -1.0f,  1.0f,
+        -1.0f, -1.0f, -1.0f,
+        -1.0f,  1.0f, -1.0f,
+        -1.0f,  1.0f, -1.0f,
+        -1.0f,  1.0f,  1.0f,
+        -1.0f, -1.0f,  1.0f,
+
+         1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+
+        -1.0f, -1.0f,  1.0f,
+        -1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f, -1.0f,  1.0f,
+        -1.0f, -1.0f,  1.0f,
+
+        -1.0f,  1.0f, -1.0f,
+         1.0f,  1.0f, -1.0f,
+         1.0f,  1.0f,  1.0f,
+         1.0f,  1.0f,  1.0f,
+        -1.0f,  1.0f,  1.0f,
+        -1.0f,  1.0f, -1.0f,
+
+        -1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f,  1.0f,
+         1.0f, -1.0f, -1.0f,
+         1.0f, -1.0f, -1.0f,
+        -1.0f, -1.0f,  1.0f,
+         1.0f, -1.0f,  1.0f
+    };
+
+    GLuint skyboxVAO, skyboxVBO;
+    glGenVertexArrays(1, &skyboxVAO);
+    glGenBuffers(1, &skyboxVBO);
+    glBindVertexArray(skyboxVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, skyboxVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+
+    FilePath skyboxRightPath("../assets/skybox/right.png");
+    FilePath skyboxLeftPath("../assets/skybox/left.png");
+    FilePath skyboxTopPath("../assets/skybox/top.png");
+    FilePath skyboxBottomPath("../assets/skybox/bottom.png");
+    FilePath skyboxFrontPath("../assets/skybox/front.png");
+    FilePath skyboxBackPath("../assets/skybox/back.png");
+    std::vector<FilePath> faces {skyboxRightPath, skyboxLeftPath, skyboxTopPath, skyboxBottomPath, skyboxFrontPath, skyboxBackPath};
+    auto skyboxTexture = loadCubeMap(faces);
 
     
     /* Loop until the user closes the window */
@@ -171,20 +234,34 @@ int main(int argc, char** argv)
         /*Floor*/
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, floorTexture);
-        musemMVMatrix = camView;
-        renderFloor(musemMVMatrix, musemProjMatrix, musemNormalMatrix, museumProgram, floor_depth);
+        globalMVMatrix = camView;
+        renderFloor(globalMVMatrix, globalProjMatrix, globalNormalMatrix, museumProgram, floor_depth);
         glBindTexture(GL_TEXTURE_2D, 0);
 
         /*Walls*/
         glBindTexture(GL_TEXTURE_2D, wallTexture);
-        musemMVMatrix = camView;
-        renderWalls(musemMVMatrix, musemProjMatrix, musemNormalMatrix, museumProgram, wall_height);
+        globalMVMatrix = camView;
+        renderWalls(globalMVMatrix, globalProjMatrix, globalNormalMatrix, museumProgram, wall_height);
         glBindTexture(GL_TEXTURE_2D, 0);
-
+        glBindVertexArray(0);
         
 
+        glBindVertexArray(skyboxVAO);
+        glDepthFunc(GL_LEQUAL);
+        skyboxProgram.m_Program.use();
+        glUniform1i(skyboxProgram.uSkyboxTexture, 0);
+        
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTexture);
+        globalMVMatrix = glm::mat4(glm::mat3(camView));
+        glUniformMatrix4fv(skyboxProgram.uMVPMatrix, 1, GL_FALSE, glm::value_ptr(globalProjMatrix * globalMVMatrix));
+        glUniformMatrix4fv(skyboxProgram.uMVMatrix, 1, GL_FALSE, glm::value_ptr(globalMVMatrix));
 
+        glDrawArrays(GL_TRIANGLES, 0, 36);
         glBindVertexArray(0);
+        glDepthFunc(GL_LESS); // set depth function back to default
+
+
 
         /* Swap front and back buffers */
         glfwSwapBuffers(window);
@@ -195,7 +272,7 @@ int main(int argc, char** argv)
     glDeleteBuffers(1,&vbo);
 	glDeleteVertexArrays(1,&vao);
     glDeleteTextures(1, &floorTexture);
-    glDeleteTextures(1, &wallTexture);
+    glDeleteTextures(1, &skyboxTexture);
 
     glfwTerminate();
     return 0;

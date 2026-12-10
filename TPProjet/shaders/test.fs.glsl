@@ -3,9 +3,9 @@ out vec4 FragColor;
 
 in vec3 TexCoords;
 
-uniform samplerCube uSkybox;
+uniform samplerCube uSkyboxTexture;
 
 void main()
 {    
-    FragColor = texture(uSkybox, TexCoords);
+    FragColor = texture(uSkyboxTexture, TexCoords);
 }
