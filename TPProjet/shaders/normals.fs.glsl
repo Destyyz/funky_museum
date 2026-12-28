@@ -1,11 +1,11 @@
 #version 330 core
 
 in vec3 vFragPosition;
-in vec3 vFragNormals;
-in vec2 vFragTexCoords;
 
 out vec3 fFragTexture;
 
 void main() {
-    fFragTexture = normalize(vFragNormals);
+    vec3 xTangent = dFdx( vFragPosition );
+    vec3 yTangent = dFdy( vFragPosition );
+    fFragTexture = normalize( cross( xTangent, yTangent ) );
 }

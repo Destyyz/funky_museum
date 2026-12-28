@@ -14,10 +14,13 @@ out vec2 vFragTexCoords;
 
 void main() {
 
-    vFragPosition = (uMVMatrix * vec4(aVertexPosition, 1)).xyz;
-    vFragNormals = (uNormalMatrix * vec4(aVertexNormals, 1)).xyz;
+    // Position en espace caméra
+    vFragPosition = (uMVMatrix * vec4(aVertexPosition, 1.0)).xyz;
+
+    // Normale en espace caméra
+    vFragNormals = normalize((uNormalMatrix * vec4(aVertexNormals, 0.0)).xyz);
+
     vFragTexCoords = aVertexTexCoords;
 
-    gl_Position = (uMVPMatrix * vec4(aVertexPosition, 1));
-
+    gl_Position = uMVPMatrix * vec4(aVertexPosition, 1.0);
 }

@@ -7,3 +7,5 @@
 #include <glimac/Image.hpp>
 
 GLuint loadTexture(const glimac::FilePath &path, bool repeat);
+
+GLuint loadCubeMap(const std::vector<glimac::FilePath>& faces);
