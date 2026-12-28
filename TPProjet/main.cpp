@@ -105,9 +105,9 @@ int main(int /*argc*/, char** argv)
     BlinnPhongManager room(applicationPath);
     LightManager lightManagerOne;
     LightManager lightManagerTwo;
-    
-    FlatPaintingManager roomOneFlat(applicationPath);
-    FlatPaintingManager roomTwoFlat(applicationPath);
+
+    FlatPaintingManager roomFlat(applicationPath);
+
     Skybox skybox(applicationPath);
     
     /* Texture loading*/
@@ -226,26 +226,19 @@ int main(int /*argc*/, char** argv)
         /*********************************
         * RENDERING CODE
         *********************************/
-        
         auto posX = camera.getPosition().x;
-        
-
         auto camView = camera.getViewMatrix();
         globalNormalMatrix = glm::transpose(glm::inverse(camView));
 
         glBindVertexArray(roomVAO);
-
         if (posX <= 0.f){
             room.m_Program.use();
             renderRoomOneBlinn(camView, globalProjMatrix, globalNormalMatrix, room, lightManagerOne, roomTexture);
             renderRoomTwoBlinn(camView, globalProjMatrix, globalNormalMatrix, room, lightManagerTwo, roomTexture);
-
         } else {
-            roomOneFlat.m_Program.use();
-            renderRoomOneFlat(camView, globalProjMatrix, globalNormalMatrix, roomOneFlat);
-
-            roomTwoFlat.m_Program.use();
-            renderRoomTwoFlat(camView, globalProjMatrix, globalNormalMatrix, roomTwoFlat);
+            roomFlat.m_Program.use();
+            renderRoomOneFlat(camView, globalProjMatrix, globalNormalMatrix, roomFlat);
+            renderRoomTwoFlat(camView, globalProjMatrix, globalNormalMatrix, roomFlat);
         }
         glBindVertexArray(0);
 
